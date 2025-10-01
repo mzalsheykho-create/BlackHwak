@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackhawk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffffff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a, .nav-links button {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .nav-links a:hover, .nav-links button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Search Box */
+        .search-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box {
+            padding: 0.5rem 1rem;
+            border: 2px solid #444;
+            border-radius: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s;
+            width: 200px;
+        }
+
+        .search-box:focus {
+            border-color: #888;
+            width: 300px;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+
+        /* Sections Grid */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .section-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #444;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .section-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #333, #555);
+        }
+
+        .section-content {
+            padding: 1.5rem;
+        }
+
+        .section-content h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .section-content p {
+            color: #ccc;
+        }
+
+        /* Admin Panel */
+        .admin-login {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .admin-login.active {
+            display: flex;
+        }
+
+        .login-form {
+            background: #1a1a1a;
+            padding: 3rem;
+            border-radius: 15px;
+            border: 2px solid #444;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-form h2 {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ccc;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #444;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            background: linear-gradient(45deg, #444, #666);
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #555, #777);
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 1px solid #666;
+            margin-top: 1rem;
+        }
+
+        /* Admin Panel Content */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: #000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #444;
+        }
+
+        .admin-content {
+            padding: 2rem;
+        }
+
+        .admin-section {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border: 1px solid #444;
+        }
+
+        .admin-section h3 {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #444;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            margin-top: 1rem;
+            border-radius: 5px;
+        }
+
+        .pages-list {
+            list-style: none;
+        }
+
+        .page-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-item button {
+            padding: 0.5rem 1rem;
+            margin-left: 0.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #444;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffffff;
+            font-size: 1rem;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .no-sections {
+            text-align: center;
+            padding: 3rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">🦅 BLACKHAWK</div>
+        <div class="nav-links">
+            <a href="#" onclick="showHome()">Home</a>
+            <a href="#" onclick="showSections()">Sections</a>
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Search..." id="searchBox" onkeyup="performSearch()">
+            </div>
+            <button onclick="showAdminLogin()">⚙️</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" id="mainContent">
+        <div class="hero">
+            <h1>Welcome to Blackhawk</h1>
+            <p>Your powerful content management system</p>
+        </div>
+
+        <div class="sections-grid" id="sectionsGrid">
+            <div class="no-sections">No sections yet. Login to admin panel to add content.</div>
+        </div>
+    </div>
+
+    <!-- Admin Login -->
+    <div class="admin-login" id="adminLogin">
+        <div class="login-form">
+            <h2>🔒 Admin Access</h2>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="adminUsername" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter password">
+            </div>
+            <button class="btn" onclick="attemptLogin()">Login</button>
+            <button class="btn close-btn" onclick="closeAdminLogin()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2>🦅 Blackhawk Admin Panel</h2>
+            <button class="btn" onclick="logoutAdmin()">Logout</button>
+        </div>
+        <div class="admin-content">
+            <div class="success-message" id="successMessage">✓ Changes saved successfully!</div>
+
+            <!-- Manage Sections -->
+            <div class="admin-section">
+                <h3>Add New Section</h3>
+                <div class="form-group">
+                    <label>Section Title</label>
+                    <input type="text" id="sectionTitle" placeholder="Enter section title">
+                </div>
+                <div class="form-group">
+                    <label>Section Description</label>
+                    <textarea id="sectionDescription" placeholder="Enter section description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="text" id="sectionImage" placeholder="Enter image URL or leave blank">
+                </div>
+                <button class="btn" onclick="addSection()">Add Section</button>
+            </div>
+
+            <!-- Manage Pages -->
+            <div class="admin-section">
+                <h3>Manage Pages</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Page Name</label>
+                        <input type="text" id="pageName" placeholder="Enter page name">
+                    </div>
+                    <div class="form-group">
+                        <label>Security Level</label>
+                        <input type="text" id="pageSecurityLevel" placeholder="e.g., Public, Private, Admin">
+                    </div>
+                </div>
+                <button class="btn" onclick="addPage()">Add Page</button>
+                
+                <h4 style="margin-top: 2rem; margin-bottom: 1rem;">Existing Pages</h4>
+                <ul class="pages-list" id="pagesList"></ul>
+            </div>
+
+            <!-- Site Settings -->
+            <div class="admin-section">
+                <h3>Site Settings</h3>
+                <div class="form-group">
+                    <label>Site Title</label>
+                    <input type="text" id="siteTitle" value="BLACKHAWK" placeholder="Site title">
+                </div>
+                <div class="form-group">
+                    <label>Site Description</label>
+                    <textarea id="siteDescription" placeholder="Your powerful content management system"></textarea>
+                </div>
+                <button class="btn" onclick="updateSiteSettings()">Update Settings</button>
+            </div>
+
+            <!-- Current Sections -->
+            <div class="admin-section">
+                <h3>Current Sections</h3>
+                <div id="currentSections"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin credentials - YOU CAN CHANGE THESE
+        const ADMIN_USERNAME = 'bh_x9k2_elite';
+        const ADMIN_PASSWORD = 'Zx#8mQ!vL@92pN&wR7';
+
+        // Data storage
+        let sections = [];
+        let pages = [];
+        let siteSettings = {
+            title: 'BLACKHAWK',
+            description: 'Your powerful content management system'
+        };
+
+        // Initialize
+        function init() {
+            loadData();
+            renderSections();
+            renderPages();
+        }
+
+        // Load data
+        function loadData() {
+            const savedSections = localStorage.getItem('blackhawk_sections');
+            const savedPages = localStorage.getItem('blackhawk_pages');
+            const savedSettings = localStorage.getItem('blackhawk_settings');
+            
+            if (savedSections) sections = JSON.parse(savedSections);
+            if (savedPages) pages = JSON.parse(savedPages);
+            if (savedSettings) siteSettings = JSON.parse(savedSettings);
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('blackhawk_sections', JSON.stringify(sections));
+            localStorage.setItem('blackhawk_pages', JSON.stringify(pages));
+            localStorage.setItem('blackhawk_settings', JSON.stringify(siteSettings));
+        }
+
+        // Show admin login
+        function showAdminLogin() {
+            document.getElementById('adminLogin').classList.add('active');
+        }
+
+        // Close admin login
+        function closeAdminLogin() {
+            document.getElementById('adminLogin').classList.remove('active');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // Attempt login
+        function attemptLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                closeAdminLogin();
+                document.getElementById('adminPanel').classList.add('active');
+                renderCurrentSections();
+            } else {
+                alert('Invalid credentials! Try:\nUsername: blackhawk_admin\nPassword: Hawk@2024Secure');
+            }
+        }
+
+        // Logout admin
+        function logoutAdmin() {
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+
+        // Add section
+        function addSection() {
+            const title = document.getElementById('sectionTitle').value;
+            const description = document.getElementById('sectionDescription').value;
+            const image = document.getElementById('sectionImage').value;
+
+            if (!title || !description) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            sections.push({
+                id: Date.now(),
+                title,
+                description,
+                image: image || null
+            });
+
+            saveData();
+            renderSections();
+            renderCurrentSections();
+            showSuccess();
+
+            // Clear form
+            document.getElementById('sectionTitle').value = '';
+            document.getElementById('sectionDescription').value = '';
+            document.getElementById('sectionImage').value = '';
+        }
+
+        // Render sections
+        function renderSections() {
+            const grid = document.getElementById('sectionsGrid');
+            
+            if (sections.length === 0) {
+                grid.innerHTML = '<div class="no-sections">No sections yet. Login to admin panel to add content.</div>';
+                return;
+            }
+
+            grid.innerHTML = sections.map(section => `
+                <div class="section-card">
+                    ${section.image ? `<img src="${section.image}" class="section-image" alt="${section.title}">` : '<div class="section-image"></div>'}
+                    <div class="section-content">
+                        <h3>${section.title}</h3>
+                        <p>${section.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render current sections in admin
+        function renderCurrentSections() {
+            const container = document.getElementById('currentSections');
+            
+            if (sections.length === 0) {
+                container.innerHTML = '<p style="color: #888;">No sections created yet.</p>';
+                return;
+            }
+
+            container.innerHTML = sections.map(section => `
+                <div class="page-item">
+                    <div>
+                        <strong>${section.title}</strong>
+                        <p style="color: #888; margin-top: 0.5rem;">${section.description}</p>
+                    </div>
+                    <button class="btn" onclick="deleteSection(${section.id})" style="width: auto;">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Delete section
+        function deleteSection(id) {
+            if (confirm('Are you sure you want to delete this section?')) {
+                sections = sections.filter(s => s.id !== id);
+                saveData();
+                renderSections();
+                renderCurrentSections();
+                showSuccess();
+            }
+        }
+
+        // Add page
+        function addPage() {
+            const name = document.getElementById('pageName').value;
+            const securityLevel = document.getElementById('pageSecurityLevel').value;
+
+            if (!name) {
+                alert('Please enter a page name');
+                return;
+            }
+
+            pages.push({
+                id: Date.now(),
+                name,
+                securityLevel: securityLevel || 'Public'
+            });
+
+            saveData();
+            renderPages();
+            showSuccess();
+
+            document.getElementById('pageName').value = '';
+            document.getElementById('pageSecurityLevel').value = '';
+        }
+
+        // Render pages
+        function renderPages() {
+            const list = document.getElementById('pagesList');
+            
+            if (pages.length === 0) {
+                list.innerHTML = '<li style="color: #888;">No pages created yet.</li>';
+                return;
+            }
+
+            list.innerHTML = pages.map(page => `
+                <li class="page-item">
+                    <div>
+                        <strong>${page.name}</strong>
+                        <span style="color: #888;"> - Security: ${page.securityLevel}</span>
+                    </div>
+                    <button class="btn" onclick="deletePage(${page.id})" style="width: auto;">Delete</button>
+                </li>
+            `).join('');
+        }
+
+        // Delete page
+        function deletePage(id) {
+            if (confirm('Are you sure you want to delete this page?')) {
+                pages = pages.filter(p => p.id !== id);
+                saveData();
+                renderPages();
+                showSuccess();
+            }
+        }
+
+        // Update site settings
+        function updateSiteSettings() {
+            const title = document.getElementById('siteTitle').value;
+            const description = document.getElementById('siteDescription').value;
+
+            siteSettings.title = title || 'BLACKHAWK';
+            siteSettings.description = description || 'Your powerful content management system';
+
+            document.querySelector('.logo').textContent = `🦅 ${siteSettings.title}`;
+            document.querySelector('.hero h1').textContent = `Welcome to ${siteSettings.title}`;
+            document.querySelector('.hero p').textContent = siteSettings.description;
+
+            saveData();
+            showSuccess();
+        }
+
+        // Search functionality
+        function performSearch() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            const cards = document.querySelectorAll('.section-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+
+                if (title.includes(query) || description.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Navigation
+        function showHome() {
+            document.querySelector('.hero').style.display = 'block';
+        }
+
+        function showSections() {
+            document.querySelector('.hero').style.display = 'none';
+        }
+
+        // Show success message
+        function showSuccess() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
